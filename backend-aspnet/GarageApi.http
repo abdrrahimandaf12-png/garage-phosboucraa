@@ -1,0 +1,22 @@
+@GarageApi_HostAddress = http://localhost:5000
+
+### Connexion (retourne un JWT : copier la valeur de "token")
+POST {{GarageApi_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123"
+}
+
+### Lister les véhicules (remplacer TOKEN par le JWT ci-dessus)
+GET {{GarageApi_HostAddress}}/api/vehicules
+Authorization: Bearer TOKEN
+Accept: application/json
+
+### Indicateurs du tableau de bord
+GET {{GarageApi_HostAddress}}/api/reporting/kpis
+Authorization: Bearer TOKEN
+Accept: application/json
+
+###

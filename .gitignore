@@ -1,0 +1,21 @@
+# Dépendances front-end
+node_modules/
+
+# Base SQLite locale (recréée au démarrage par DbSeeder)
+database/garage.db
+database/garage.db-shm
+database/garage.db-wal
+*.db
+*.db-shm
+*.db-wal
+
+# Artefacts de compilation .NET
+bin/
+obj/
+.vs/
+
+# Journaux
+*.log
+
+# Configuration locale / secrets
+appsettings.Local.json
