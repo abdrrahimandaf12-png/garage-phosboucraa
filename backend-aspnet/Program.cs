@@ -67,11 +67,13 @@ else
         options.UseSqlite($"Data Source={dbPath}"));
 }
 
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+    ?? new[] { "http://localhost:5000", "http://127.0.0.1:5000" };
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>
     {
-        policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader();
+        policy.WithOrigins(allowedOrigins).AllowAnyMethod().AllowAnyHeader();
     });
 });
 
@@ -81,7 +83,17 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<GarageDbContext>();
     db.Database.EnsureCreated();
-    DbSeeder.Seed(db);
+    if (app.Environment.IsDevelopment())
+    {
+        // Jeu de démonstration (comptes de test, véhicules, missions...) : développement uniquement
+        DbSeeder.Seed(db);
+    }
+    else
+    {
+        // En production, seul un administrateur est créé, avec un mot de passe fourni par
+        // la variable d'environnement Seed__AdminPassword (aucun compte par défaut).
+        DbSeeder.SeedAdmin(db, builder.Configuration["Seed:AdminPassword"]);
+    }
 }
 
 if (app.Environment.IsDevelopment())

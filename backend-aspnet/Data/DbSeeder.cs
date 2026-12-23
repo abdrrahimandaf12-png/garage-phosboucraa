@@ -93,4 +93,27 @@ public static class DbSeeder
 
         db.SaveChanges();
     }
+
+    /// <summary>
+    /// Production : crée uniquement le premier compte administrateur, avec le mot de passe
+    /// fourni par la configuration (variable d'environnement Seed__AdminPassword).
+    /// Aucun compte n'est créé si le mot de passe est absent ou trop court.
+    /// </summary>
+    public static void SeedAdmin(GarageDbContext db, string? adminPassword)
+    {
+        if (db.Users.Any()) return;
+        if (string.IsNullOrWhiteSpace(adminPassword) || adminPassword.Length < 8) return;
+
+        db.Users.Add(new User
+        {
+            Username = "admin",
+            Password = BCrypt.Net.BCrypt.HashPassword(adminPassword),
+            Role = "admin",
+            NomComplet = "Administrateur",
+            Service = "Direction",
+            Actif = 1,
+            DateCreation = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
+        });
+        db.SaveChanges();
+    }
 }

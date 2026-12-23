@@ -104,25 +104,6 @@ public class AuthController : ControllerBase
         });
     }
 
-    [HttpPost("forgot-password")]
-    public IActionResult ForgotPassword([FromBody] ForgotPasswordRequest request)
-    {
-        if (string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrWhiteSpace(request.NewPassword))
-            return BadRequest(new { error = "Identifiant et nouveau mot de passe requis" });
-
-        if (request.NewPassword.Length < 6)
-            return BadRequest(new { error = "Le mot de passe doit contenir au moins 6 caractères" });
-
-        var user = _db.Users.FirstOrDefault(u => u.Username == request.Username && u.Actif == 1);
-        if (user == null)
-            return NotFound(new { error = "Aucun compte actif trouvé pour cet identifiant" });
-
-        user.Password = BCrypt.Net.BCrypt.HashPassword(request.NewPassword);
-        _db.SaveChanges();
-
-        return Ok(new { message = "Mot de passe réinitialisé avec succès. Vous pouvez vous connecter." });
-    }
-
     private string CreateToken(User user)
     {
         var jwtKey = _config["Jwt:Key"];
@@ -164,10 +145,4 @@ public class RegisterRequest
     public string Password { get; set; } = string.Empty;
     public string NomComplet { get; set; } = string.Empty;
     public string? Service { get; set; }
-}
-
-public class ForgotPasswordRequest
-{
-    public string Username { get; set; } = string.Empty;
-    public string NewPassword { get; set; } = string.Empty;
 }

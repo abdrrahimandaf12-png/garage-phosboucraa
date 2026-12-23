@@ -111,11 +111,6 @@
         const registerTab = document.getElementById('registerTab');
         const loginSubmitBtn = loginForm.querySelector('button[type="submit"]');
         const registerSubmitBtn = registerForm.querySelector('button[type="submit"]');
-        const forgotForm = document.getElementById('forgotForm');
-        const forgotErrorEl = document.getElementById('forgotError');
-        const forgotSubmitBtn = forgotForm ? forgotForm.querySelector('button[type="submit"]') : null;
-        const forgotLink = document.getElementById('forgotLink');
-        const backToLoginLink = document.getElementById('backToLoginLink');
 
         function showAuthTab(tab) {
             const isLogin = tab === 'login';
@@ -123,24 +118,10 @@
             registerTab.classList.toggle('active', !isLogin);
             loginForm.classList.toggle('hidden', !isLogin);
             registerForm.classList.toggle('hidden', isLogin);
-            if (forgotForm) forgotForm.classList.add('hidden');
             loginErrorEl.textContent = '';
             loginErrorEl.classList.remove('success');
             registerErrorEl.textContent = '';
-            if (forgotErrorEl) { forgotErrorEl.textContent = ''; forgotErrorEl.classList.remove('success'); }
         }
-
-        function showForgotForm() {
-            loginForm.classList.add('hidden');
-            registerForm.classList.add('hidden');
-            if (forgotForm) forgotForm.classList.remove('hidden');
-            loginTab.classList.remove('active');
-            registerTab.classList.remove('active');
-            if (forgotErrorEl) { forgotErrorEl.textContent = ''; forgotErrorEl.classList.remove('success'); }
-        }
-
-        if (forgotLink) forgotLink.addEventListener('click', showForgotForm);
-        if (backToLoginLink) backToLoginLink.addEventListener('click', () => showAuthTab('login'));
 
         loginTab.addEventListener('click', () => showAuthTab('login'));
         registerTab.addEventListener('click', () => showAuthTab('register'));
@@ -210,52 +191,6 @@
                 registerSubmitBtn.textContent = 'Créer le compte';
             }
         });
-
-        if (forgotForm) {
-            forgotForm.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const username = document.getElementById('forgotUser').value.trim();
-                const newPassword = document.getElementById('forgotPass').value;
-                const newPasswordConfirm = document.getElementById('forgotPassConfirm').value;
-
-                if (!username || !newPassword || !newPasswordConfirm) {
-                    forgotErrorEl.textContent = 'Veuillez compléter tous les champs.';
-                    return;
-                }
-                if (newPassword !== newPasswordConfirm) {
-                    forgotErrorEl.textContent = 'Les mots de passe ne correspondent pas.';
-                    return;
-                }
-                if (newPassword.length < 6) {
-                    forgotErrorEl.textContent = 'Le mot de passe doit contenir au moins 6 caractères.';
-                    return;
-                }
-
-                forgotSubmitBtn.disabled = true;
-                forgotSubmitBtn.textContent = 'Réinitialisation...';
-                forgotErrorEl.textContent = '';
-                forgotErrorEl.classList.remove('success');
-
-                try {
-                    const result = await Api.auth.forgot(username, newPassword);
-                    forgotErrorEl.textContent = result.message || 'Mot de passe réinitialisé avec succès.';
-                    forgotErrorEl.classList.add('success');
-                    forgotForm.reset();
-                    setTimeout(() => {
-                        forgotSubmitBtn.disabled = false;
-                        forgotSubmitBtn.textContent = 'Réinitialiser le mot de passe';
-                        showAuthTab('login');
-                        loginErrorEl.textContent = 'Mot de passe réinitialisé. Vous pouvez vous connecter.';
-                        loginErrorEl.classList.add('success');
-                    }, 1200);
-                } catch (err) {
-                    forgotErrorEl.textContent = err.message || 'Échec de la réinitialisation.';
-                    forgotErrorEl.classList.remove('success');
-                    forgotSubmitBtn.disabled = false;
-                    forgotSubmitBtn.textContent = 'Réinitialiser le mot de passe';
-                }
-            });
-        }
 
         document.getElementById('logoutBtn').addEventListener('click', () => {
             AppState.logout();

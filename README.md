@@ -34,7 +34,6 @@ garage-phosboucraa/
 │   │                           Consommations, Interventions, DemandesVehicule, Reporting)
 │   ├── Models/              ← 7 entités (Vehicule, Mission, Consommation,
 │   │                           Intervention, DemandeVehicule, User, Ville)
-│   ├── DTOs/                ← Objets de transfert
 │   ├── Data/                ← GarageDbContext + DbSeeder
 │   ├── Properties/          ← launchSettings.json (profil http :5000)
 │   ├── Program.cs           ← Point d'entrée
@@ -147,9 +146,10 @@ sauf `UsersController` qui utilise `[Authorize(Roles = "admin")]` pour
 | `GET /api/reporting/villes-stats` | JWT | Statistiques par destination |
 | `GET /api/reporting/interventions-par-type` | JWT | Interventions par type |
 
-## Comptes de démonstration
+## Comptes de démonstration (développement uniquement)
 
-Insérés par `DbSeeder` au premier démarrage (mots de passe hashés BCrypt) :
+Insérés par `DbSeeder` au premier démarrage **en environnement `Development` uniquement**
+(mots de passe hashés BCrypt) :
 
 | Identifiant | Mot de passe | Rôle | Nom complet | Service |
 |---|---|---|---|---|
@@ -162,8 +162,30 @@ Insérés par `DbSeeder` au premier démarrage (mots de passe hashés BCrypt) :
 Jeu de démo : 9 villes, 7 véhicules, 6 missions, 8 consommations,
 7 interventions, 5 demandes.
 
-> ⚠️ Ces comptes sont destinés à la démonstration locale. Changez leurs mots de passe
-> (ou supprimez-les) avant toute mise en ligne.
+> ⚠️ En production (`ASPNETCORE_ENVIRONMENT` différent de `Development`), ce jeu de
+> démonstration **n'est pas inséré**. Pour créer le premier administrateur, définissez la
+> variable d'environnement `Seed__AdminPassword` (8 caractères minimum) avant le premier
+> démarrage :
+>
+> ```bash
+> Seed__AdminPassword="<mot de passe fort>" dotnet run --project ./backend-aspnet
+> ```
+>
+> Sous PowerShell : `$env:Seed__AdminPassword="<mot de passe fort>"; dotnet run --project ./backend-aspnet`.
+
+## Sécurité
+
+- **Clé JWT** : jamais versionnée ; fournie par `dotnet user-secrets` (`Jwt:Key`) en
+  développement ou par la variable d'environnement `Jwt__Key` en production
+  (32 caractères minimum).
+- **Comptes de démonstration** : créés uniquement en `Development` (voir ci-dessus).
+- **Réinitialisation de mot de passe** : pas de réinitialisation en libre-service ; un
+  administrateur modifie le mot de passe d'un compte via `PUT /api/users/{id}`
+  (champ `password`).
+- **Utilisateurs** : `GET /api/users` et toutes les opérations d'administration sont
+  réservées au rôle `admin`.
+- **CORS** : origines autorisées limitées à `Cors:AllowedOrigins` dans `appsettings.json`
+  (`http://localhost:5000` et `http://127.0.0.1:5000` par défaut).
 
 ## Base de données
 

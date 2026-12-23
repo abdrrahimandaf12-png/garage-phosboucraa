@@ -16,6 +16,7 @@ public class UsersController : ControllerBase
     public UsersController(GarageDbContext db) => _db = db;
 
     [HttpGet]
+    [Authorize(Roles = "admin")]
     public IActionResult GetAll()
     {
         var users = _db.Users

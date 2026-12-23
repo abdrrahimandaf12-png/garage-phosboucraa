@@ -32,7 +32,6 @@ const Api = (() => {
         auth: {
             login: (username, password) => post('/auth/login', { username, password }),
             register: (username, fullName, password) => post('/auth/register', { username, nomComplet: fullName, password, service: 'Service' }),
-            forgot: (username, newPassword) => post('/auth/forgot-password', { username, newPassword }),
         },
         vehicules: {
             list: (q = '') => get('/vehicules' + q),
